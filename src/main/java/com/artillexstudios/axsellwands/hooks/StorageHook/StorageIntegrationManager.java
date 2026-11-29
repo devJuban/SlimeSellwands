@@ -97,6 +97,10 @@ public class StorageIntegrationManager {
         return BlockStorage.check(block);
     }
 
+    public static Object getSlimefunItem(Location location) {
+        return BlockStorage.check(location);
+    }
+
     public static List<StorageHook> getStorageHook() {
         return storageHooks;
     }

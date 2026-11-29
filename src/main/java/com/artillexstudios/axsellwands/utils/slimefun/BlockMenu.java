@@ -1,5 +1,6 @@
 package com.artillexstudios.axsellwands.utils.slimefun;
 
+import com.artillexstudios.axsellwands.utils.ReflectionUtils;
 import org.bukkit.inventory.ItemStack;
 
 import java.lang.reflect.Method;
@@ -24,16 +25,7 @@ public class BlockMenu {
         invoke("replaceExistingItem", slot, item);
     }
 
-    private Object invoke(String name, Object... args) {
-        try {
-            for (Method method : menu.getClass().getMethods()) {
-                if (method.getName().equals(name) &&
-                        method.getParameterTypes().length == args.length)
-                {
-                    return method.invoke(menu, args);
-                }
-            }
-        } catch (Throwable ignored) { }
-        return null;
+    private Object invoke(String method, Object... args) {
+        return ReflectionUtils.simpleInvoke(menu.getClass(), menu, method, false, args);
     }
 }

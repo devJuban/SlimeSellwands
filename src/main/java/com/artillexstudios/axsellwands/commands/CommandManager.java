@@ -43,11 +43,7 @@ public final class CommandManager implements org.bukkit.command.CommandExecutor,
             com.artillexstudios.axsellwands.commands.subcommands.Reload.INSTANCE.execute(sender);
             return true;
         }
-        if (args[0].equalsIgnoreCase("status")) {
-            if (args.length != 1) { AxSellwands.MESSAGEUTILS.sendLang(sender, "commands.invalid-command"); return true; }
-            ((AxSellwands) AxSellwands.getInstance()).reportDependencies(sender);
-            return true;
-        }
+
         if (args[0].equalsIgnoreCase("give")) {
             if (args.length < 3 || args.length > 4) { AxSellwands.MESSAGEUTILS.sendLang(sender, "commands.missing-argument"); return true; }
             Player player = Bukkit.getPlayerExact(args[1]);
@@ -82,7 +78,7 @@ public final class CommandManager implements org.bukkit.command.CommandExecutor,
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> options = new ArrayList<>();
-        if (args.length == 1) options.addAll(Arrays.asList("help", "give", "reload", "status"));
+        if (args.length == 1) options.addAll(Arrays.asList("help", "give", "reload"));
         else if (args.length == 2 && args[0].equalsIgnoreCase("give")) {
             for (Player player : Bukkit.getOnlinePlayers()) options.add(player.getName());
         } else if (args.length == 3 && args[0].equalsIgnoreCase("give")) options.addAll(Sellwands.getSellwands().keySet());

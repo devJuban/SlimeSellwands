@@ -1,8 +1,8 @@
 package com.artillexstudios.axsellwands.hooks;
 
 import com.artillexstudios.axapi.config.Config;
+import com.artillexstudios.axintegrations.types.ShopIntegration;
 import com.artillexstudios.axsellwands.AxSellwands;
-import com.artillexstudios.axsellwands.hooks.integration.ShopIntegration;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

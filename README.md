@@ -8,7 +8,7 @@ SlimeSellwands is a fork of [AxSellwand](https://github.com/Artillex-Studios/AxS
   - [BetterInfinityExpansion](https://github.com/devJuban/BetterInfinityExpansion)
   - [InfinityExpansion](https://github.com/Riley31415/InfinityExpansion)
   - [FluffyMachines](https://github.com/NCBPFluffyBear/FluffyMachines)
-  - (Other storage options **might** work with the `GenericSlimefunStorage` option enabled)
+  - (Other storage plugins **might** work with the `GenericSlimefunStorage` option enabled)
 
 > [!NOTE]
 > I have only tested the plugin on 1.16 and 1.20.6. If there are any issues please report it through the [Issues Page](https://github.com/devJuban/SlimeSellwands/issues)

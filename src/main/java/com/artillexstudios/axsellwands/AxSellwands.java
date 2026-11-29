@@ -4,7 +4,9 @@ import java.io.File;
 import java.util.AbstractMap.SimpleEntry;
 
 import com.artillexstudios.axsellwands.listeners.PlayerRightClickListener;
+import com.artillexstudios.axsellwands.utils.HistoryUtils;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.Plugin;
 
 import com.artillexstudios.axapi.AxPlugin;
@@ -65,6 +67,7 @@ public final class AxSellwands extends AxPlugin {
         MESSAGEUTILS = new MessageUtils(LANG, CONFIG);
 
         HookManager.setup();
+        HistoryUtils.reload();
         StorageIntegrationManager.setup();
         NumberUtils.reload();
         CommandManager.load();
@@ -87,7 +90,7 @@ public final class AxSellwands extends AxPlugin {
         UpdateNotifier.init(CONFIG, LANG);
         if (CONFIG.getBoolean("update-notifier.enabled", true)) new UpdateNotifier();
 
-        reportDependencies(Bukkit.getConsoleSender());
+        reportDependencies();
     }
 
     @Override
@@ -102,10 +105,6 @@ public final class AxSellwands extends AxPlugin {
         FeatureFlags.LOGGER_NAME_FORMAT.set(LoggerNameFormat.NAMEABLE);
     }
 
-    public static Plugin getPlugin(String plugin){
-        return Bukkit.getPluginManager().getPlugin(plugin);
-    }
-
     public static void refreshPluginInfo() {
         IE = isPluginEnabled("InfinityExpansion") ||
             isPluginEnabled("BetterInfinityExpansion");
@@ -113,61 +112,35 @@ public final class AxSellwands extends AxPlugin {
         GR = CONFIG.getBoolean("GenericSlimefunStorage", false);
     }
 
-    // requires rewrite
-    public void reportDependencies(org.bukkit.command.CommandSender sender) {
+    public void reportDependencies() {
         refreshPluginInfo();
-        boolean slimefunEnabled = CONFIG.getBoolean("slimefun-integration", true);
 
-//        if (slimefunEnabled && !SF.getKey()) {
-//            dependencyMessage(sender, "&cMissing required dependency: Slimefun. Slimefun integration is disabled until it is installed.");
-//        } else if (!slimefunEnabled) {
-//            dependencyMessage(sender, "&eSlimefun integration is disabled in config.yml.");
-//        } else {
-//            dependencyMessage(sender, "&aDependency found: Slimefun " + SF.getValue());
-//        }
+        if (isPluginEnabled("slimefun")) {
 
-        boolean SF = isPluginEnabled("slimefun");
+            if (isPluginEnabled("BetterInfinityExpansion")) {
+                sendMessage("&aBetterInfinityExpansion detected, integration enabled.");
+            } else if (IE) {
+                sendMessage("&aInfinityExpansion detected, integration enabled.");
+            }
 
-        if (SF) {
+            if (FM) {
+                sendMessage("&aFluffyMachines detected, integration enabled.");
+            }
 
+            if (GR) {
+                sendMessage("&aGenericSlimefunStorage enabled");
+            }
+
+            if (StorageIntegrationManager.getStorageHook().isEmpty()) {
+                sendMessage("&4No supported plugins detected or enabled.");
+                sendMessage("&4Supported Plugins:");
+                sendMessage("&4 - BetterInfinityExpansion");
+                sendMessage("&4 - InfinityExpansion");
+                sendMessage("&4 - FluffyMachines");
+            }
         } else {
-
+            sendMessage("&4Slimefun not found or disabled!");
         }
-
-
-
-        String economy = HOOKS.getString("hooks.economy-plugin", "Vault");
-        if ("builtin".equalsIgnoreCase(economy)) {
-            dependencyMessage(sender, "&aEconomy: built-in prices selected; Vault is not required for price lookup.");
-        } else if (!hasPlugin(economy)) {
-            dependencyMessage(sender, "&cMissing required dependency: " + economy + " (configured economy provider).");
-        } else {
-            dependencyMessage(sender, "&aDependency found: " + economy);
-        }
-
-        reportOptional(sender, "PlacelhoderAPI");
-        reportOptional(sender, "WorldGuard");
-
-        reportOptional(sender, "BetterInfinityExpansion");
-        reportOptional(sender, "InfinityExpansion");
-        reportOptional(sender, "FluffyMachines");
-
-        if (StorageIntegrationManager.getStorageHook().isEmpty()) {
-            dependencyMessage(sender, "&eNo named storage expansion detected.");
-        }
-    }
-
-    private void reportOptional(org.bukkit.command.CommandSender sender, String name) {
-        dependencyMessage(sender, (hasPlugin(name) ? "&aOptional dependency found: " : "&7Optional dependency missing: ") + name);
-    }
-
-    private void dependencyMessage(org.bukkit.command.CommandSender sender, String message) {
-        sender.sendMessage(StringUtils.formatToString("&a[" + getName() + "] " + message));
-    }
-
-    private static boolean hasPlugin(String name) {
-        Plugin plugin = getPlugin(name);
-        return plugin != null && plugin.isEnabled();
     }
 
     public static boolean isPluginEnabled(String pluginName) {

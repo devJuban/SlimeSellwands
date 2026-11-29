@@ -1,6 +1,7 @@
 package com.artillexstudios.axsellwands.hooks.StorageHook.api;
 
 import com.artillexstudios.axsellwands.hooks.StorageHook.StorageIntegrationManager.StorageType;
+import com.artillexstudios.axsellwands.utils.ReflectionUtils;
 import com.artillexstudios.axsellwands.utils.slimefun.BlockMenu;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
@@ -15,19 +16,19 @@ public class FluffyMachines implements StorageHook {
     public final int[] OUTPUT_SLOTS = {24,25};
 
     @Override
-    public boolean isStorage(Block b) {
-        return getBarrel(b) != null;
+    public boolean isStorage(Block block) {
+        return getBarrel(block) != null;
     }
 
     @Override
-    public ItemStack getContents(Block b) {
-        Barrel barrel = getBarrel(b);
+    public ItemStack getContents(Block block) {
+        Barrel barrel = getBarrel(block);
         if (barrel == null) return null;
-        ItemStack stored = barrel.getStoredItem(b);
+        ItemStack stored = barrel.getStoredItem(block);
         if (stored == null) return null;
-        BlockMenu menu = getBlockMenu(b);
+        BlockMenu menu = getBlockMenu(block);
         if (menu == null) return null;
-        int amount = barrel.getStored(b);
+        int amount = barrel.getStored(block);
 
         for (int slot : OUTPUT_SLOTS) {
             ItemStack item = menu.getItemInSlot(slot);
@@ -40,31 +41,33 @@ public class FluffyMachines implements StorageHook {
     }
 
     @Override
-    public StorageType getType(Block b) {
-        return isStorage(b) ? StorageType.BARREL : StorageType.NONE;
+    public StorageType getType(Block block) {
+        return isStorage(block) ? StorageType.BARREL : StorageType.NONE;
     }
 
     @Override
-    public void emptyStorage(Block b) {
-        BlockMenu menu = getBlockMenu(b);
+    public void emptyStorage(Block block) {
+        BlockMenu menu = getBlockMenu(block);
         if (menu == null) return;
-        Barrel barrel = getBarrel(b);
+        Barrel barrel = getBarrel(block);
         if (barrel == null) return;
-        barrel.setStored(b, 0);
+        barrel.setStored(block, 0);
 
-        for (int slot : OUTPUT_SLOTS){
-            menu.replaceExistingItem(slot, null);
-        }
+        emptyExcess(menu);
+        barrel.updateHologram(block, null, "&cEmpty");
+    }
 
-        barrel.updateHologram(b, null, "&cEmpty");
+    @Override
+    public int @Nullable [] getOutputSlots() {
+        return OUTPUT_SLOTS;
     }
 
     @Nullable
-    private Barrel getBarrel(Block b){
-        Object slimefunItem = getSlimefunItem(b);
+    private Barrel getBarrel(Block block){
+        Object slimefunItem = getSlimefunItem(block);
         if (!isBarrel(slimefunItem)) return null;
 
-        return new Barrel(getSlimefunItem(b));
+        return new Barrel(getSlimefunItem(block));
     }
 
     private boolean isBarrel(Object slimefunItem) {
@@ -103,15 +106,16 @@ public class FluffyMachines implements StorageHook {
 
         private Object invoke(String method, Object... args) {
             try {
-                Class<?> storage = this.barrel.getClass();
-
-                for (Method name : storage.getMethods()) {
-                    if (name.getName().equals(method) &&
-                            name.getParameterTypes().length == args.length
-                    ) {
-                        return name.invoke(barrel, args);
-                    }
-                }
+                return ReflectionUtils.simpleInvoke(barrel.getClass(), barrel, method, false, args);
+//                Class<?> storage = this.barrel.getClass();
+//
+//                for (Method name : storage.getMethods()) {
+//                    if (name.getName().equals(method) &&
+//                            name.getParameterTypes().length == args.length
+//                    ) {
+//                        return name.invoke(barrel, args);
+//                    }
+//                }
             } catch (Throwable ignored) {}
             return null;
         }

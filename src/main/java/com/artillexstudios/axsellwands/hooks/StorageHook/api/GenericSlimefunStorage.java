@@ -40,8 +40,8 @@ public final class GenericSlimefunStorage implements StorageHook {
     }
 
     @Override
-    public StorageType getType(Block b) {
-        return isStorage(b) ? StorageType.GENERIC : StorageType.NONE;
+    public StorageType getType(Block block) {
+        return isStorage(block) ? StorageType.GENERIC : StorageType.NONE;
     }
 
     @Override

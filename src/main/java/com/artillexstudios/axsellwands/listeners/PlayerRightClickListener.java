@@ -4,6 +4,7 @@ import com.artillexstudios.axapi.items.NBTWrapper;
 import com.artillexstudios.axsellwands.AxSellwands;
 import com.artillexstudios.axsellwands.sellwands.Sellwand;
 import com.artillexstudios.axsellwands.sellwands.Sellwands;
+import com.artillexstudios.axsellwands.utils.ReflectionUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.event.Event;
@@ -45,12 +46,6 @@ public class PlayerRightClickListener implements Listener {
             return;
         }
 
-        // not sure how this works, but it does!
-        if (!Event.class.isAssignableFrom(eventClass)) {
-            AxSellwands.sendMessage("&4PlayerRightClickEvent is not an event!");
-            return;
-        }
-
         Class<? extends Event> finalEventClass = eventClass;
         EventExecutor eventExecutor = (listener, event) -> {
             if (listener instanceof PlayerRightClickListener && event.getClass().equals(finalEventClass)) {
@@ -88,17 +83,6 @@ public class PlayerRightClickListener implements Listener {
     }
 
     private Object invoke(Event event, String method, Object... args) {
-        try {
-            Class<?> classEvent = event.getClass();
-
-            for (Method name : classEvent.getDeclaredMethods()) {
-                if (name.getName().equals(method) &&
-                        name.getParameterTypes().length == args.length
-                ) {
-                    return name.invoke(event, args);
-                }
-            }
-        } catch (Throwable ignored) { }
-        return null;
+        return ReflectionUtils.simpleInvoke(event.getClass(), event, method, true, args);
     }
 }

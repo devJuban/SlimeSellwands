@@ -4,9 +4,13 @@ import com.artillexstudios.axsellwands.utils.slimefun.BlockMenu;
 import com.artillexstudios.axsellwands.utils.slimefun.BlockStorage;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.material.Sign;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
+
+import java.lang.reflect.Method;
 
 import static com.artillexstudios.axsellwands.hooks.StorageHook.StorageIntegrationManager.*;
 
@@ -15,8 +19,8 @@ public class InfinityExpansion implements StorageHook {
     public final int[] OUTPUT_SLOTS = {16};
 
     @Override
-    public boolean isStorage(Block b) {
-        return getStorageUnit(b) != null;
+    public boolean isStorage(Block block) {
+        return getStorageUnit(block) != null;
     }
 
     @Override
@@ -49,46 +53,45 @@ public class InfinityExpansion implements StorageHook {
         Location location = getStorageUnit(block);
         if (location == null) return;
 
-//        StorageCache cache = data.getKey().getCache(location);
-//        if (cache == null) return;
+        Object unit = getSlimefunItem(location);
+        if (unit == null) return;
         BlockMenu menu = getBlockMenu(location);
         if (menu == null) return;
 
         try {
-//            Method setEmptyMethod = cache.getClass().getDeclaredMethod("setEmpty");
-//            setEmptyMethod.setAccessible(true);
-//
-//            setEmptyMethod.invoke(cache);
-            throw new Exception();
+            Method getCacheMethod = unit.getClass().getMethod("getCache", Location.class);
+            Object cache = getCacheMethod.invoke(unit, location);
+
+            Method setEmptyMethod = cache.getClass().getDeclaredMethod("setEmpty");
+            setEmptyMethod.setAccessible(true);
+
+            setEmptyMethod.invoke(cache);
         } catch (Exception exception) {
             BlockStorage.addBlockInfo(location, "stored", "0");
-
-            // remove the output slot and then line below will remove the excess
-            // this method should work the same as setEmpty?
-            for (int slot : OUTPUT_SLOTS){
-                menu.replaceExistingItem(slot, null);
-            }
         }
 
-        for (int slot : OUTPUT_SLOTS){
-            menu.replaceExistingItem(slot, null);
-        }
+        emptyExcess(menu);
     }
 
-    // requires sign fixing
+    @Override
+    public int @Nullable [] getOutputSlots() {
+        return OUTPUT_SLOTS;
+    }
+
     @Nullable
     private Location getStorageUnit(Block block){
         if (isStorageUnit(block)){
             return block.getLocation();
         } else {
             if (isWallSign(block)) {
-                Sign sign = (Sign) block.getState().getData();
+                BlockFace face = getAttachedFace(block);
+                if (face == null) return null;
 
-                Block unitBlock = block.getRelative(sign.getFacing().getOppositeFace());
+                Block unitBlock = block.getRelative(face);
                 if (isStorageUnit(unitBlock)){
                     return unitBlock.getLocation();
                 }
-            } else {
+            } else if (block.getState() instanceof org.bukkit.block.Sign) {
                 Block unitBlock = block.getRelative(0, -1, 0);
 
                 if (isStorageUnit(unitBlock)) {
@@ -111,7 +114,6 @@ public class InfinityExpansion implements StorageHook {
         try {
             Class<?> wallSignClass = Class.forName("org.bukkit.block.data.type.WallSign");
 
-            //if (block.getBlockData().getClass().isInstance(wallSignClass)) {
             if (wallSignClass.isAssignableFrom(block.getBlockData().getClass())) {
                 return true;
             }
@@ -123,5 +125,26 @@ public class InfinityExpansion implements StorageHook {
         }
 
         return false;
+    }
+    /**
+     * Get the block the sign is attached to.
+     * <b>Check the block is a WallSign first!</b>
+     */
+    @Nullable
+    private BlockFace getAttachedFace(Block block) {
+        try {
+            Class<?> wallSignClass = Class.forName("org.bukkit.block.data.type.WallSign");
+            BlockData wallSign = block.getBlockData();
+
+            if (wallSignClass.isInstance(wallSign)) {
+                return ((BlockFace) wallSignClass.getMethod("getFacing").invoke(wallSign)).getOppositeFace();
+            }
+        } catch (Exception ignored) {
+            // may cause lag when sellwand is first used after a restart
+            Sign sign = (Sign) block.getState().getData();
+            return sign.getAttachedFace();
+        }
+
+        return null;
     }
 }

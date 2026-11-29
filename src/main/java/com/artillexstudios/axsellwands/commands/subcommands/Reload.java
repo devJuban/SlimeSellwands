@@ -9,8 +9,6 @@ import com.artillexstudios.axsellwands.utils.NumberUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 
-import java.util.Map;
-
 import static com.artillexstudios.axsellwands.AxSellwands.CONFIG;
 import static com.artillexstudios.axsellwands.AxSellwands.HOOKS;
 import static com.artillexstudios.axsellwands.AxSellwands.LANG;

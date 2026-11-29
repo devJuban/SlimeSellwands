@@ -1,7 +1,6 @@
 package com.artillexstudios.axsellwands.listeners;
 
 import com.artillexstudios.axapi.items.NBTWrapper;
-//import com.artillexstudios.axapi.items.WrappedItemStack;
 import com.artillexstudios.axapi.utils.StringUtils;
 import com.artillexstudios.axsellwands.AxSellwands;
 import com.artillexstudios.axsellwands.actions.ClickType;
@@ -29,7 +28,7 @@ public class SellwandUseListener implements Listener {
         try {
             eventPriority = EventPriority.valueOf(priority);
         } catch (IllegalArgumentException ex) {
-            Bukkit.getConsoleSender().sendMessage(String.format("&#FF0000[AxSellwands] Invalid event priority: &#FFAAAA%s", priority));
+            Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString(String.format("&#FF0000[AxSellwands] Invalid event priority: &#FFAAAA%s", priority)));
             eventPriority = EventPriority.LOW;
         }
 

@@ -5,7 +5,9 @@ import com.artillexstudios.axapi.libs.boostedyaml.block.implementation.Section;
 import com.artillexstudios.axapi.utils.ActionBar;
 import com.artillexstudios.axapi.utils.StringUtils;
 import com.artillexstudios.axapi.utils.Title;
-import com.artillexstudios.axsellwands.hooks.integration.*;
+import com.artillexstudios.axintegrations.types.CurrencyIntegration;
+import com.artillexstudios.axintegrations.types.ProtectionIntegration;
+import com.artillexstudios.axintegrations.types.ShopIntegration;
 import com.artillexstudios.axsellwands.api.events.AxSellwandsSellEvent;
 import com.artillexstudios.axsellwands.hooks.StorageHook.StorageIntegrationManager;
 import com.artillexstudios.axsellwands.sellwands.Sellwand;
@@ -13,8 +15,6 @@ import com.artillexstudios.axsellwands.utils.HistoryUtils;
 import com.artillexstudios.axsellwands.utils.HologramUtils;
 import com.artillexstudios.axsellwands.utils.NumberUtils;
 import com.artillexstudios.axsellwands.utils.slimefun.BlockMenu;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -22,6 +22,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
+import java.lang.reflect.Method;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -160,11 +161,14 @@ public class SellwandAction {
     }
 
     private boolean getContents() {
-        ContainerIntegration integration = ContainerIntegration.getContainerIntegration(block);
-        if (integration != null) {
-            contents = integration.getContents(block).toArray(new ItemStack[0]);
-            return true;
-        }
+        // breaks a few FluffyMachines that use blocks that inherit the InventoryHolder class
+        // won't work either way due to no axintegrations
+        // ignore above due to importing axintergrations here
+//        ContainerIntegration integration = ContainerIntegration.getContainerIntegration(block);
+//        if (integration != null) {
+//            contents = integration.getContents(block).toArray(new ItemStack[0]);
+//            return true;
+//        }
 
         if (isStorage(block)) {
             contents = new ItemStack[]{StorageIntegrationManager.getContents(block)};
@@ -332,7 +336,7 @@ public class SellwandAction {
                         Placeholder.unparsed("price", NumberUtils.formatNumber(processedPrice))
                 );
 
-                player.sendMessage(StringUtils.format(CONFIG.getString("prefix")) + " " + message);
+                player.sendMessage(StringUtils.format(CONFIG.getString("prefix")) + message);
             }
         }
 
@@ -387,9 +391,20 @@ public class SellwandAction {
             String text = LANG.getString(String.format("particles.%s", actionType.raw()));
             if (notBlank(text)) {
                 Location location = block.getLocation().clone().add(0.5, 0.5, 0.5);
-                // will not work with 1.8.8; requires fix!
-                player.spawnParticle(Particle.valueOf(text), location, 30, 0.5, 0.5, 0.5);
+                spawnParticle(player, Particle.valueOf(text), location, 30, 0.5, 0.5, 0.5);
             }
+        }
+    }
+
+    private void spawnParticle(Player player, Particle particle, Location location, int a, double b, double c, double d) {
+        try {
+            Class<? extends Player> playerClass = player.getClass();
+            Method spawnParticleMethod = playerClass.getMethod("spawnParticle",
+                    Particle.class, Location.class, int.class, double.class, double.class, double.class);
+
+            spawnParticleMethod.invoke(player, particle, location, a, b, c, d);
+        } catch (Exception ignored) {
+            player.getWorld().spawnParticle(particle, location, a, b, c, d);
         }
     }
 

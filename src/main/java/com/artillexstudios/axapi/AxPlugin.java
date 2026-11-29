@@ -1,5 +1,6 @@
 package com.artillexstudios.axapi;
 
+import com.artillexstudios.axapi.scheduler.Scheduler;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public abstract class AxPlugin extends JavaPlugin {
@@ -18,6 +19,7 @@ public abstract class AxPlugin extends JavaPlugin {
     @Override
     public final void onEnable() {
         instance = this;
+        Scheduler.scheduler.init(this);
         enable();
     }
 

@@ -37,14 +37,14 @@ public class HistoryUtils {
     public static void writeToHistory(String text) {
         ZonedDateTime now = ZonedDateTime.now();
         if (logToFile) {
-//            try {
-//                String line = String.format("[%s] %s%s", now.format(TIME_FORMAT), text, System.lineSeparator());
-//                //"%s.log".formatted(now.format(FILE_FORMAT))
-//                Path logFile = logsDir.resolve(String.format("%s.log", now.format(FILE_FORMAT)));
-//                Files.writeString(logFile, line, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-//            } catch (IOException ex) {
-//                ex.printStackTrace();
-//            }
+            try {
+                String line = String.format("[%s] %s%s", now.format(TIME_FORMAT), text, System.lineSeparator());
+                Path logFile = logsDir.resolve(String.format("%s.log", now.format(FILE_FORMAT)));
+                //Files.writeString(logFile, line, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                Files.write(logFile, line.getBytes(), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            } catch (IOException ex) {
+                ex.printStackTrace();
+            }
         }
         if (logToConsole) {
             String line = String.format("[%s] %s", AxSellwands.getInstance().getName(), text);

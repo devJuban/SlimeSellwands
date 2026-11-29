@@ -1,5 +1,6 @@
 package com.artillexstudios.axsellwands.utils.slimefun;
 
+import com.artillexstudios.axsellwands.utils.ReflectionUtils;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.jetbrains.annotations.Nullable;
@@ -38,27 +39,16 @@ public class BlockStorage {
     }
 
     @Nullable
+    public static Object check(Location location) {
+        return invoke("check", location);
+    }
+
+    @Nullable
     private static Object invoke(String method, Object... args) {
+
         try {
             Class<?> storage = Class.forName(BlockStorageClass);
-
-            for (Method name : storage.getDeclaredMethods()) {
-                Class<?>[] types = name.getParameterTypes();
-                if (types.length != args.length) continue;
-                if (!name.getName().equals(method)) continue;
-
-                boolean exit = false;
-                for (int i = 0; i < types.length; i++) {
-                    if (!types[i].isInstance(args[i])) {
-                        exit = true;
-                        break;
-                    }
-                }
-
-                if (exit) continue;
-
-                return name.invoke(storage, args);
-            }
+            return ReflectionUtils.invoke(storage, method, true, args);
         } catch (Throwable ignored) {}
         return null;
     }

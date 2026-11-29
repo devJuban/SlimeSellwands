@@ -1,9 +1,7 @@
 package com.artillexstudios.axapi.utils;
 
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.tag.Inserting;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.ChatColor;
 
@@ -12,7 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class StringUtils {
-    private static final Pattern HEX = Pattern.compile("(?i)&#([0-9a-f]{6})");
+    private static final Pattern HEX_PATTERN = Pattern.compile("(?i)&#([0-9a-f]{6})");
     private static final Pattern TAG = Pattern.compile("(?i)<(/?)(bold|b|italic|i|underlined|u|strikethrough|st|obfuscated|obf|reset|white|black|dark_blue|dark_green|dark_aqua|dark_red|dark_purple|gold|gray|grey|dark_gray|dark_grey|blue|green|aqua|red|light_purple|yellow|purple|#([0-9a-f]{6}))>");
 
     private StringUtils() {
@@ -32,7 +30,7 @@ public final class StringUtils {
         while (gradient.find()) gradient.appendReplacement(gradientText, Matcher.quoteReplacement("<#" + gradient.group(1) + ">"));
         gradient.appendTail(gradientText);
         input = gradientText.toString().replaceAll("(?i)</gradient>", "");
-        Matcher hex = HEX.matcher(input);
+        Matcher hex = HEX_PATTERN.matcher(input);
         StringBuffer colored = new StringBuffer();
         while (hex.find()) hex.appendReplacement(colored, Matcher.quoteReplacement(nearestLegacyColor(hex.group(1))));
         hex.appendTail(colored);
@@ -43,7 +41,7 @@ public final class StringUtils {
             String name = tag.group(2).toLowerCase(java.util.Locale.ROOT);
             String replacement;
             if (!tag.group(1).isEmpty()) replacement = "§r";
-            else if (name.startsWith("#")) replacement = nearestLegacyColor(name.substring(1));
+            else if (name.startsWith("#")) replacement = legacyHexFormat("&" + name);
             else if (name.equals("b")) replacement = "§l";
             else if (name.equals("i")) replacement = "§o";
             else if (name.equals("u")) replacement = "§n";
@@ -56,7 +54,9 @@ public final class StringUtils {
             tag.appendReplacement(colored, Matcher.quoteReplacement(replacement));
         }
         tag.appendTail(colored);
+
         return ChatColor.translateAlternateColorCodes('&', colored.toString());
+
     }
 
     private static ChatColor color(String name) {
@@ -117,6 +117,22 @@ public final class StringUtils {
             }
         }
         return "§" + codes[best];
+    }
+
+    public static String legacyHexFormat(String message) {
+        Matcher matcher = HEX_PATTERN.matcher(message);
+        StringBuffer builder = new StringBuffer(message.length() + 4 * 8);
+
+        while (matcher.find()) {
+            String group = matcher.group(1);
+            matcher.appendReplacement(builder, ChatColor.COLOR_CHAR + "x"
+                    + ChatColor.COLOR_CHAR + group.charAt(0) + ChatColor.COLOR_CHAR + group.charAt(1)
+                    + ChatColor.COLOR_CHAR + group.charAt(2) + ChatColor.COLOR_CHAR + group.charAt(3)
+                    + ChatColor.COLOR_CHAR + group.charAt(4) + ChatColor.COLOR_CHAR + group.charAt(5)
+            );
+        }
+
+        return matcher.appendTail(builder).toString();
     }
 
     public static String format(String text, TagResolver.Single... singles) {
